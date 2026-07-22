@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "1079663472312",
+    "project_id": "social-heaven-1bad6",
+    "storage_bucket": "social-heaven-1bad6.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:1079663472312:android:ed24c1128dd305d6994e4d",
+        "android_client_info": {
+          "package_name": "com.example.social_haven"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCPMnQRstdoWazv2mB_t8YaafI0Zz0awBo"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

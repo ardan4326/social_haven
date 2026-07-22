@@ -1,0 +1,12 @@
+{
+  "name": "mysql-firestore-migration",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Migrate MySQL data to Firestore",
+  "scripts": {
+    "import": "node import_firestore.js"
+  },
+  "dependencies": {
+    "firebase-admin": "^13.0.0"
+  }
+}
