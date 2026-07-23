@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:url_launcher/url_launcher.dart';
+import 'package:share_plus/share_plus.dart';
 
 import 'package:social_haven/core/utils/image_helper.dart';
 import 'package:social_haven/core/widgets/custom_widgets.dart';
@@ -61,6 +62,15 @@ class _ProfilePageState extends State<ProfilePage> {
     return '+$digits';
   }
 
+  void _shareProfile(dynamic user) {
+    final text = 'Profil ${user.name}\n'
+        '@${user.username}\n'
+        '${user.city != null ? '📍 ${user.city}' : ''}\n'
+        '${user.favoriteSport != null ? '🏅 ${user.favoriteSport}' : ''}\n\n'
+        'Gabung di CariSobat untuk cari teman olahraga! 🏃‍♂️⚽';
+    Share.share(text);
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -98,47 +108,50 @@ class _ProfilePageState extends State<ProfilePage> {
           ],
         ),
       ),
-      body: SingleChildScrollView(
-        child: Column(
-          children: [
-            _buildCover(user, colorScheme),
-            Transform.translate(
-              offset: const Offset(0, -30),
-              child: GestureDetector(
-                onTap: () => _showFullImage(user.photoUrl),
-                child: Container(
-                  padding: const EdgeInsets.all(5),
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: colorScheme.surface,
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.black.withValues(alpha: 0.12),
-                        blurRadius: 15,
-                        offset: const Offset(0, 5),
-                      ),
-                    ],
-                  ),
-                  child: SportAvatar(
-                    imageUrl: user.photoUrl,
-                    name: user.name,
-                    radius: 55,
-                    showBorder: true,
+      body: RefreshIndicator(
+        onRefresh: () => context.read<ProfileProvider>().loadProfile(),
+        child: SingleChildScrollView(
+          child: Column(
+            children: [
+              _buildCover(user, colorScheme),
+              Transform.translate(
+                offset: const Offset(0, -30),
+                child: GestureDetector(
+                  onTap: () => _showFullImage(user.photoUrl),
+                  child: Container(
+                    padding: const EdgeInsets.all(5),
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: colorScheme.surface,
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.black.withValues(alpha: 0.12),
+                          blurRadius: 15,
+                          offset: const Offset(0, 5),
+                        ),
+                      ],
+                    ),
+                    child: SportAvatar(
+                      imageUrl: user.photoUrl,
+                      name: user.name,
+                      radius: 55,
+                      showBorder: true,
+                    ),
                   ),
                 ),
               ),
-            ),
-            _buildProfileInfo(user, theme, colorScheme),
-            const SizedBox(height: 20),
-            _buildStatsCard(profileProvider, theme, colorScheme),
-            const SizedBox(height: 16),
-            _buildBioCard(user, theme, colorScheme),
-            const SizedBox(height: 16),
-            _buildInfoSection(user, theme, colorScheme),
-            const SizedBox(height: 24),
-            _buildActionButtons(user, theme, colorScheme),
-            const SizedBox(height: 32),
-          ],
+              _buildProfileInfo(user, theme, colorScheme),
+              const SizedBox(height: 20),
+              _buildStatsCard(profileProvider, theme, colorScheme),
+              const SizedBox(height: 16),
+              _buildBioCard(user, theme, colorScheme),
+              const SizedBox(height: 16),
+              _buildInfoSection(user, theme, colorScheme),
+              const SizedBox(height: 24),
+              _buildActionButtons(user, theme, colorScheme),
+              const SizedBox(height: 32),
+            ],
+          ),
         ),
       ),
     );
@@ -442,8 +455,23 @@ class _ProfilePageState extends State<ProfilePage> {
                   ),
                 ),
               ),
-
             ],
+          ),
+          const SizedBox(height: 10),
+          SizedBox(
+            width: double.infinity,
+            height: 50,
+            child: OutlinedButton.icon(
+              onPressed: () => _shareProfile(user),
+              icon: const Icon(Icons.share_outlined, size: 20),
+              label: const Text('Bagikan Profil'),
+              style: OutlinedButton.styleFrom(
+                foregroundColor: colorScheme.primary,
+                side: BorderSide(color: colorScheme.primary.withValues(alpha: 0.4)),
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                textStyle: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w600, fontSize: 13),
+              ),
+            ),
           ),
         ],
       ),
