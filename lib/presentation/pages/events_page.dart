@@ -24,7 +24,9 @@ class EventsPage extends StatefulWidget {
 
 class _EventsPageState extends State<EventsPage> {
   final ScrollController _scrollController = ScrollController();
+  final TextEditingController _searchController = TextEditingController();
   late String _selectedSport;
+  String _searchQuery = '';
   final List<String> _sportFilters = [
     'Semua',
     'Futsal',
@@ -52,6 +54,7 @@ class _EventsPageState extends State<EventsPage> {
   void dispose() {
     _scrollController.removeListener(_onScroll);
     _scrollController.dispose();
+    _searchController.dispose();
     super.dispose();
   }
 
@@ -110,9 +113,38 @@ class _EventsPageState extends State<EventsPage> {
           constraints: const BoxConstraints(maxWidth: 900),
           child: Column(
             children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
+                child: TextField(
+                  controller: _searchController,
+                  onChanged: (value) {
+                    setState(() => _searchQuery = value.toLowerCase());
+                  },
+                  decoration: InputDecoration(
+                    hintText: 'Cari event...',
+                    prefixIcon: const Icon(Icons.search, size: 20),
+                    suffixIcon: _searchQuery.isNotEmpty
+                        ? IconButton(
+                            icon: const Icon(Icons.clear, size: 20),
+                            onPressed: () {
+                              _searchController.clear();
+                              setState(() => _searchQuery = '');
+                            },
+                          )
+                        : null,
+                    filled: true,
+                    fillColor: Theme.of(context).colorScheme.surfaceContainerHighest,
+                    contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(12),
+                      borderSide: BorderSide.none,
+                    ),
+                  ),
+                ),
+              ),
               Container(
                 width: double.infinity,
-                padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
+                padding: const EdgeInsets.fromLTRB(16, 4, 16, 4),
                 child: SingleChildScrollView(
                   scrollDirection: Axis.horizontal,
                   child: Row(
@@ -165,8 +197,15 @@ class _EventsPageState extends State<EventsPage> {
 
     final displayEvents = provider.events.where((e) {
       final sel = _selectedSport;
-      if (sel == 'Semua') return true;
-      return (e.sportType ?? '').toLowerCase() == sel.toLowerCase();
+      if (sel != 'Semua' && (e.sportType ?? '').toLowerCase() != sel.toLowerCase()) {
+        return false;
+      }
+      if (_searchQuery.isNotEmpty) {
+        final title = (e.title ?? '').toLowerCase();
+        final location = (e.location ?? '').toLowerCase();
+        return title.contains(_searchQuery) || location.contains(_searchQuery);
+      }
+      return true;
     }).toList();
 
     return LayoutBuilder(
