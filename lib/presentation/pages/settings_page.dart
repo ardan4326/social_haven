@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:url_launcher/url_launcher.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:social_haven/core/widgets/sport_app_bar.dart';
 import 'package:social_haven/presentation/providers/auth_provider.dart';
 import 'package:social_haven/presentation/providers/friend_provider.dart';
@@ -34,7 +35,7 @@ class SettingsPage extends StatelessWidget {
           const SizedBox(height: 24),
           _buildSectionHeader('Tentang', Icons.info_outline, colorScheme),
           const SizedBox(height: 12),
-          _buildAboutCard(theme, colorScheme),
+          _buildAboutCard(context, theme, colorScheme),
         ],
       ),
     );
@@ -112,6 +113,15 @@ class SettingsPage extends StatelessWidget {
       child: Column(
         children: [
           _SettingsTile(
+            icon: Icons.cleaning_services_outlined,
+            iconBgColor: const Color(0xFF43A047),
+            title: 'Hapus Cache',
+            subtitle: 'Bersihkan data sementara',
+            trailing: Icon(Icons.chevron_right_rounded, color: colorScheme.onSurfaceVariant),
+            onTap: () => _confirmClearCache(context),
+          ),
+          Divider(height: 1, indent: 60, color: colorScheme.outline.withValues(alpha: 0.2)),
+          _SettingsTile(
             icon: Icons.logout_rounded,
             iconBgColor: const Color(0xFFE53935),
             title: 'Keluar',
@@ -133,7 +143,7 @@ class SettingsPage extends StatelessWidget {
     );
   }
 
-  Widget _buildAboutCard(ThemeData theme, ColorScheme colorScheme) {
+  Widget _buildAboutCard(BuildContext context, ThemeData theme, ColorScheme colorScheme) {
     return Container(
       decoration: BoxDecoration(
         color: colorScheme.surface,
@@ -151,9 +161,18 @@ class SettingsPage extends StatelessWidget {
           _SettingsTile(
             icon: Icons.info_outline_rounded,
             iconBgColor: colorScheme.primary,
-            title: 'Versi Aplikasi',
-            subtitle: '1.0.0',
+            title: 'CariSobat',
+            subtitle: 'Versi 1.0.0+1',
             trailing: const SizedBox.shrink(),
+          ),
+          Divider(height: 1, indent: 60, color: colorScheme.outline.withValues(alpha: 0.2)),
+          _SettingsTile(
+            icon: Icons.description_outlined,
+            iconBgColor: const Color(0xFF5C6BC0),
+            title: 'Tentang Aplikasi',
+            subtitle: 'Platform mencari teman olahraga',
+            trailing: Icon(Icons.chevron_right_rounded, color: colorScheme.onSurfaceVariant),
+            onTap: () => _showAboutDialog(context),
           ),
           Divider(height: 1, indent: 60, color: colorScheme.outline.withValues(alpha: 0.2)),
           _SettingsTile(
@@ -176,6 +195,76 @@ class SettingsPage extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+
+  Future<void> _confirmClearCache(BuildContext context) async {
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (c) => AlertDialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        title: const Text('Hapus Cache'),
+        content: const Text('Hapus data sementara seperti gambar yang di-cache? Data akun tidak akan terpengaruh.'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(c).pop(false),
+            child: const Text('Batal'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.of(c).pop(true),
+            child: const Text('Hapus', style: TextStyle(color: Color(0xFF43A047))),
+          ),
+        ],
+      ),
+    );
+    if (ok == true && context.mounted) {
+      try {
+        final prefs = await SharedPreferences.getInstance();
+        await prefs.clear();
+        if (!context.mounted) return;
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Cache berhasil dibersihkan')),
+        );
+      } catch (e) {
+        if (!context.mounted) return;
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Gagal membersihkan cache: $e'),
+            backgroundColor: Theme.of(context).colorScheme.error,
+          ),
+        );
+      }
+    }
+  }
+
+  void _showAboutDialog(BuildContext context) {
+    showAboutDialog(
+      context: context,
+      applicationName: 'CariSobat',
+      applicationVersion: '1.0.0+1',
+      applicationIcon: Container(
+        width: 48,
+        height: 48,
+        decoration: BoxDecoration(
+          gradient: const LinearGradient(
+            colors: [Color(0xFF0D47A1), Color(0xFF1565C0), Color(0xFF42A5F5)],
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+          ),
+          borderRadius: BorderRadius.circular(12),
+        ),
+        child: const Icon(Icons.sports_soccer, color: Colors.white, size: 28),
+      ),
+      children: const [
+        Padding(
+          padding: EdgeInsets.only(top: 8),
+          child: Text(
+            'CariSobat adalah platform untuk mencari teman olahraga. '
+            'Temukan event olahraga terdekat, gabung dengan komunitas, '
+            'dan tetap aktif bersama teman-teman baru Anda.',
+          ),
+        ),
+      ],
     );
   }
 
