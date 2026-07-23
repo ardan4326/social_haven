@@ -239,8 +239,8 @@ class _EditProfilePageState extends State<EditProfilePage> {
                                       decoration: BoxDecoration(
                                         gradient: LinearGradient(
                                           colors: [
-                                            Color(0xFF1976D2).withValues(alpha: 0.3),
-                                            Color(0xFF0D47A1).withValues(alpha: 0.2),
+                                            Color(0xFF1976D2).withValues(alpha: 0.4),
+                                            Color(0xFF0D47A1).withValues(alpha: 0.35),
                                           ],
                                         ),
                                         borderRadius: BorderRadius.circular(16),

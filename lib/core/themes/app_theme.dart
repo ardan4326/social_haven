@@ -116,7 +116,7 @@ class AppTheme {
         color: const Color(0xFF1E1E1E),
         margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
       ),
-      inputDecorationTheme: _buildInputDecorationTheme(colorScheme),
+      inputDecorationTheme: _buildDarkInputDecorationTheme(colorScheme),
       elevatedButtonTheme: _buildElevatedButtonDarkTheme(),
       outlinedButtonTheme: _buildOutlinedButtonTheme(colorScheme),
       textButtonTheme: _buildTextButtonTheme(colorScheme),
@@ -127,7 +127,7 @@ class AppTheme {
         elevation: 4,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
       ),
-      chipTheme: _buildChipTheme(colorScheme),
+      chipTheme: _buildDarkChipTheme(colorScheme),
       dividerTheme: const DividerThemeData(
         color: Color(0xFF333333),
         thickness: 0.5,
@@ -135,6 +135,10 @@ class AppTheme {
       snackBarTheme: SnackBarThemeData(
         behavior: SnackBarBehavior.floating,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+      ),
+      dialogTheme: DialogThemeData(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        backgroundColor: const Color(0xFF1E1E1E),
       ),
     );
   }
@@ -343,6 +347,55 @@ class AppTheme {
       backgroundColor: const Color(0xFFF0F2F5),
       selectedColor: colorScheme.primary,
       disabledColor: const Color(0xFFF0F2F5),
+      labelStyle: TextStyle(color: colorScheme.onSurface, fontSize: 13),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+      side: BorderSide.none,
+    );
+  }
+
+  static InputDecorationTheme _buildDarkInputDecorationTheme(
+    ColorScheme colorScheme,
+  ) {
+    return InputDecorationTheme(
+      filled: true,
+      fillColor: const Color(0xFF2C2C2C),
+      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+      border: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(12),
+        borderSide: BorderSide.none,
+      ),
+      enabledBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(12),
+        borderSide: const BorderSide(color: Color(0xFF444444), width: 1),
+      ),
+      focusedBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(12),
+        borderSide: const BorderSide(color: Color(0xFF42A5F5), width: 1.5),
+      ),
+      errorBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(12),
+        borderSide: const BorderSide(color: Color(0xFFE53935), width: 1),
+      ),
+      focusedErrorBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(12),
+        borderSide: const BorderSide(color: Color(0xFFE53935), width: 1.5),
+      ),
+      prefixIconColor: colorScheme.onSurface.withValues(alpha: 0.5),
+      suffixIconColor: colorScheme.onSurface.withValues(alpha: 0.5),
+      labelStyle: TextStyle(color: colorScheme.onSurface.withValues(alpha: 0.6)),
+      hintStyle: TextStyle(
+        color: colorScheme.onSurface.withValues(alpha: 0.4),
+      ),
+      errorStyle: const TextStyle(color: Color(0xFFE53935), fontSize: 12),
+    );
+  }
+
+  static ChipThemeData _buildDarkChipTheme(ColorScheme colorScheme) {
+    return ChipThemeData(
+      backgroundColor: const Color(0xFF2C2C2C),
+      selectedColor: colorScheme.primary,
+      disabledColor: const Color(0xFF2C2C2C),
       labelStyle: TextStyle(color: colorScheme.onSurface, fontSize: 13),
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),

@@ -220,7 +220,7 @@ class _ProfilePageState extends State<ProfilePage> {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
             decoration: BoxDecoration(
-              color: const Color(0xFF1976D2).withValues(alpha: 0.08),
+              color: const Color(0xFF1976D2).withValues(alpha: 0.15),
               borderRadius: BorderRadius.circular(20),
             ),
             child: Row(
@@ -334,7 +334,7 @@ class _ProfilePageState extends State<ProfilePage> {
             Container(
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
-                color: const Color(0xFF1976D2).withValues(alpha: 0.1),
+                color: const Color(0xFF1976D2).withValues(alpha: 0.15),
                 borderRadius: BorderRadius.circular(16),
               ),
               child: const Icon(Icons.format_quote, size: 24, color: Color(0xFF1976D2)),
@@ -513,7 +513,7 @@ class _InfoRowWidget extends StatelessWidget {
                 width: 44,
                 height: 44,
                 decoration: BoxDecoration(
-                  color: const Color(0xFF1976D2).withValues(alpha: 0.1),
+                  color: const Color(0xFF1976D2).withValues(alpha: 0.15),
                   shape: BoxShape.circle,
                 ),
                 child: Center(child: Icon(item.icon, size: 20, color: const Color(0xFF1976D2))),
