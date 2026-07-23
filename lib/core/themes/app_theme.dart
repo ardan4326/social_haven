@@ -8,6 +8,32 @@ class AppTheme {
   static const Color _surfaceColor = Color(0xFFFFFFFF);
   static const Color _backgroundLight = Color(0xFFF5F7FA);
 
+  // ─── Brand Colors ──────────────────────────────────────────
+  static const Color brandPrimary = Color(0xFF1565C0);
+  static const Color brandPrimaryDark = Color(0xFF0D47A1);
+  static const Color brandPrimaryLight = Color(0xFF1976D2);
+  static const Color brandAccent = Color(0xFF42A5F5);
+  static const Color brandAccentLight = Color(0xFFBBDEFB);
+  static const Color brandWhatsapp = Color(0xFF25D366);
+  static const Color brandError = Color(0xFFE53935);
+  static const Color brandWarning = Color(0xFFFFC107);
+  static const Color brandSuccess = Color(0xFF43A047);
+
+  // ─── Sport Colors ──────────────────────────────────────────
+  static const Color sportFutsalPrimary = Color(0xFF2196F3);
+  static const Color sportFutsalSecondary = Color(0xFF00BCD4);
+  static const Color sportBadmintonPrimary = Color(0xFF9C27B0);
+  static const Color sportBadmintonSecondary = Color(0xFFE040FB);
+  static const Color sportJoggingPrimary = Color(0xFF4CAF50);
+  static const Color sportJoggingSecondary = Color(0xFF009688);
+
+  // ─── Dark Theme Colors ─────────────────────────────────────
+  static const Color darkScaffold = Color(0xFF121212);
+  static const Color darkSurface = Color(0xFF1E1E1E);
+  static const Color darkInputFill = Color(0xFF2C2C2C);
+  static const Color darkBorder = Color(0xFF444444);
+  static const Color darkDivider = Color(0xFF333333);
+
   static const LinearGradient primaryGradient = LinearGradient(
     colors: [Color(0xFF0D47A1), Color(0xFF1565C0), Color(0xFF42A5F5)],
     begin: Alignment.topLeft,
