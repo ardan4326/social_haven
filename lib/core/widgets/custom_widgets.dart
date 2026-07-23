@@ -481,12 +481,27 @@ class SportAvatar extends StatelessWidget {
               ? ImageHelper.imageProvider(imageUrl!)
               : null,
           child: !hasImage
-              ? Text(
-                  Helpers.getInitials(name),
-                  style: TextStyle(
-                    fontSize: avatarRadius * 0.7,
-                    fontWeight: FontWeight.w600,
-                    color: Colors.white,
+              ? Container(
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    gradient: LinearGradient(
+                      colors: [
+                        Helpers.generateColor(name),
+                        Helpers.generateColor(name).withValues(alpha: 0.7),
+                      ],
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                    ),
+                  ),
+                  child: Center(
+                    child: Text(
+                      Helpers.getInitials(name),
+                      style: TextStyle(
+                        fontSize: avatarRadius * 0.7,
+                        fontWeight: FontWeight.w600,
+                        color: Colors.white,
+                      ),
+                    ),
                   ),
                 )
               : null,
