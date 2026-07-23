@@ -27,6 +27,9 @@ class _EventsPageState extends State<EventsPage> {
   final TextEditingController _searchController = TextEditingController();
   late String _selectedSport;
   String _searchQuery = '';
+  bool _showCalendar = false;
+  DateTime _selectedMonth = DateTime.now();
+  DateTime? _selectedDay;
   final List<String> _sportFilters = [
     'Semua',
     'Futsal',
@@ -42,7 +45,9 @@ class _EventsPageState extends State<EventsPage> {
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       final userId = context.read<AuthProvider>().user?.id;
       final init = widget.initialSport;
-      context.read<EventProvider>().loadEvents(
+      final provider = context.read<EventProvider>();
+      await provider.loadBookmarks();
+      provider.loadEvents(
         sportType: init != null && init != 'Semua' ? init : null,
         refresh: true,
         userId: userId,
@@ -95,6 +100,13 @@ class _EventsPageState extends State<EventsPage> {
       appBar: SportAppBar(
         title: const Text('Event Olahraga'),
         automaticallyImplyLeading: widget.showBackButton,
+        actions: [
+          IconButton(
+            icon: Icon(_showCalendar ? Icons.list : Icons.calendar_month),
+            tooltip: _showCalendar ? 'Tampilan Daftar' : 'Tampilan Kalender',
+            onPressed: () => setState(() => _showCalendar = !_showCalendar),
+          ),
+        ],
       ),
       floatingActionButton: Container(
         decoration: const BoxDecoration(
@@ -171,12 +183,210 @@ class _EventsPageState extends State<EventsPage> {
                   ),
                 ),
               ),
-              Expanded(child: _buildContent(eventProvider)),
+              if (_showCalendar) _buildCalendar(eventProvider),
+              Expanded(child: _showCalendar ? _buildDayEvents(eventProvider) : _buildContent(eventProvider)),
             ],
           ),
         ),
       ),
     );
+  }
+
+  // ─── Calendar View ─────────────────────────────────────────
+  Widget _buildCalendar(EventProvider provider) {
+    final colorScheme = Theme.of(context).colorScheme;
+    final year = _selectedMonth.year;
+    final month = _selectedMonth.month;
+    final daysInMonth = DateTime(year, month + 1, 0).day;
+    final firstWeekday = DateTime(year, month, 1).weekday;
+    
+    final eventsMap = <int, int>{};
+    for (final event in provider.events) {
+      if (event.eventDate != null) {
+        try {
+          final date = DateTime.parse(event.eventDate!);
+          if (date.year == year && date.month == month) {
+            eventsMap[date.day] = (eventsMap[date.day] ?? 0) + 1;
+          }
+        } catch (_) {}
+      }
+    }
+
+    return Container(
+      margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: colorScheme.surface,
+        borderRadius: BorderRadius.circular(16),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.05),
+            blurRadius: 10,
+            offset: const Offset(0, 2),
+          ),
+        ],
+      ),
+      child: Column(
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              IconButton(
+                icon: const Icon(Icons.chevron_left),
+                onPressed: () => setState(() {
+                  _selectedMonth = DateTime(year, month - 1);
+                  _selectedDay = null;
+                }),
+              ),
+              Text(
+                _getMonthName(month),
+                style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+              ),
+              IconButton(
+                icon: const Icon(Icons.chevron_right),
+                onPressed: () => setState(() {
+                  _selectedMonth = DateTime(year, month + 1);
+                  _selectedDay = null;
+                }),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          Row(
+            children: ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'].map((d) {
+              return Expanded(
+                child: Center(
+                  child: Text(d, style: TextStyle(fontSize: 12, color: colorScheme.onSurfaceVariant)),
+                ),
+              );
+            }).toList(),
+          ),
+          const SizedBox(height: 8),
+          GridView.builder(
+            shrinkWrap: true,
+            physics: const NeverScrollableScrollPhysics(),
+            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: 7),
+            itemCount: (firstWeekday - 1) + daysInMonth,
+            itemBuilder: (context, index) {
+              if (index < firstWeekday - 1) return const SizedBox();
+              final day = index - (firstWeekday - 1) + 1;
+              final isSelected = _selectedDay != null &&
+                  _selectedDay!.year == year &&
+                  _selectedDay!.month == month &&
+                  _selectedDay!.day == day;
+              final isToday = DateTime.now().year == year &&
+                  DateTime.now().month == month &&
+                  DateTime.now().day == day;
+              final eventCount = eventsMap[day] ?? 0;
+
+              return GestureDetector(
+                onTap: () => setState(() => _selectedDay = DateTime(year, month, day)),
+                child: Container(
+                  margin: const EdgeInsets.all(2),
+                  decoration: BoxDecoration(
+                    color: isSelected
+                        ? colorScheme.primary
+                        : isToday
+                            ? colorScheme.primaryContainer.withValues(alpha: 0.4)
+                            : null,
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Text(
+                        '$day',
+                        style: TextStyle(
+                          fontSize: 13,
+                          fontWeight: isToday ? FontWeight.bold : FontWeight.normal,
+                          color: isSelected ? Colors.white : colorScheme.onSurface,
+                        ),
+                      ),
+                      if (eventCount > 0)
+                        Container(
+                          width: 6,
+                          height: 6,
+                          margin: const EdgeInsets.only(top: 2),
+                          decoration: BoxDecoration(
+                            color: isSelected ? Colors.white : colorScheme.primary,
+                            shape: BoxShape.circle,
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+              );
+            },
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildDayEvents(EventProvider provider) {
+    if (_selectedDay == null) {
+      return Center(
+        child: Text(
+          'Pilih tanggal untuk melihat event',
+          style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant),
+        ),
+      );
+    }
+
+    final dayEvents = provider.events.where((e) {
+      if (e.eventDate == null) return false;
+      try {
+        final date = DateTime.parse(e.eventDate!);
+        return date.year == _selectedDay!.year &&
+            date.month == _selectedDay!.month &&
+            date.day == _selectedDay!.day;
+      } catch (_) {
+        return false;
+      }
+    }).toList();
+
+    if (dayEvents.isEmpty) {
+      return Center(
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(Icons.event_busy, size: 48, color: Theme.of(context).colorScheme.onSurfaceVariant.withValues(alpha: 0.4)),
+            const SizedBox(height: 12),
+            Text(
+              'Tidak ada event pada tanggal ini',
+              style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant),
+            ),
+          ],
+        ),
+      );
+    }
+
+    return ListView.builder(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+      itemCount: dayEvents.length,
+      itemBuilder: (context, index) {
+        final event = dayEvents[index];
+        final gradient = _sportGradient(event.sportType ?? '');
+        return _EventCard(
+          event: event,
+          gradientColors: gradient,
+          pendingCount: provider.pendingCounts[event.id] ?? 0,
+          isBookmarked: provider.isBookmarked(event.id),
+          onBookmarkToggle: () => provider.toggleBookmark(event.id),
+          onTap: () {
+            Navigator.pushNamed(context, '/event-detail', arguments: event.id);
+          },
+        );
+      },
+    );
+  }
+
+  String _getMonthName(int month) {
+    const names = [
+      '', 'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
+      'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'
+    ];
+    return names[month];
   }
 
   Widget _buildContent(EventProvider provider) {
@@ -248,6 +458,8 @@ class _EventsPageState extends State<EventsPage> {
                   event: event,
                   gradientColors: gradient,
                   pendingCount: provider.pendingCounts[event.id] ?? 0,
+                  isBookmarked: provider.isBookmarked(event.id),
+                  onBookmarkToggle: () => provider.toggleBookmark(event.id),
                   onTap: () {
                     Navigator.pushNamed(
                       context,
@@ -289,6 +501,8 @@ class _EventsPageState extends State<EventsPage> {
                 event: event,
                 gradientColors: gradient,
                 pendingCount: provider.pendingCounts[event.id] ?? 0,
+                isBookmarked: provider.isBookmarked(event.id),
+                onBookmarkToggle: () => provider.toggleBookmark(event.id),
                 onTap: () {
                   Navigator.pushNamed(
                     context,
@@ -310,12 +524,16 @@ class _EventCard extends StatelessWidget {
   final int pendingCount;
   final VoidCallback onTap;
   final List<Color>? gradientColors;
+  final bool isBookmarked;
+  final VoidCallback? onBookmarkToggle;
 
   const _EventCard({
     required this.event,
     this.pendingCount = 0,
     required this.onTap,
     this.gradientColors,
+    this.isBookmarked = false,
+    this.onBookmarkToggle,
   });
 
   @override
@@ -509,6 +727,27 @@ class _EventCard extends StatelessWidget {
                     ),
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+                Positioned(
+                  top: 50,
+                  right: 12,
+                  child: GestureDetector(
+                    onTap: onBookmarkToggle,
+                    child: Container(
+                      padding: const EdgeInsets.all(6),
+                      decoration: BoxDecoration(
+                        color: isBookmarked
+                            ? const Color(0xFFFFC107).withValues(alpha: 0.9)
+                            : Colors.black.withValues(alpha: 0.5),
+                        shape: BoxShape.circle,
+                      ),
+                      child: Icon(
+                        isBookmarked ? Icons.bookmark : Icons.bookmark_border,
+                        size: 16,
+                        color: Colors.white,
+                      ),
+                    ),
                   ),
                 ),
               ],

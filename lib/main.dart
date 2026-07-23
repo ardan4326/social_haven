@@ -48,6 +48,7 @@ import 'package:social_haven/presentation/pages/sport/badminton_page.dart';
 import 'package:social_haven/presentation/pages/sport/jogging_page.dart';
 import 'package:social_haven/presentation/pages/event_edit_page.dart';
 import 'package:social_haven/presentation/pages/events_page.dart';
+import 'package:social_haven/presentation/pages/community_page.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'firebase_options.dart';
@@ -271,6 +272,10 @@ class _CariSobatAppState extends State<CariSobatApp> {
                 case '/sport/jogging':
                   return MaterialPageRoute(
                     builder: (_) => const JoggingPage(),
+                  );
+                case '/community':
+                  return MaterialPageRoute(
+                    builder: (_) => const CommunityPage(),
                   );
                 default:
                   return MaterialPageRoute(builder: (_) => const SplashPage());

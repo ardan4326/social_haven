@@ -7,12 +7,16 @@ class SportEventCard extends StatelessWidget {
   final EventModel event;
   final VoidCallback onDetail;
   final List<Color>? gradientColors;
+  final bool isBookmarked;
+  final VoidCallback? onBookmarkToggle;
 
   const SportEventCard({
     super.key,
     required this.event,
     required this.onDetail,
     this.gradientColors,
+    this.isBookmarked = false,
+    this.onBookmarkToggle,
   });
 
   Color _resolveColor(Color fallback) {
@@ -201,6 +205,28 @@ class SportEventCard extends StatelessWidget {
                               ),
                             ),
                           ),
+
+                        Positioned(
+                          top: 48,
+                          right: 12,
+                          child: GestureDetector(
+                            onTap: onBookmarkToggle,
+                            child: Container(
+                              padding: const EdgeInsets.all(6),
+                              decoration: BoxDecoration(
+                                color: isBookmarked
+                                    ? const Color(0xFFFFC107).withValues(alpha: 0.9)
+                                    : Colors.black.withValues(alpha: 0.5),
+                                shape: BoxShape.circle,
+                              ),
+                              child: Icon(
+                                isBookmarked ? Icons.bookmark : Icons.bookmark_border,
+                                size: 16,
+                                color: Colors.white,
+                              ),
+                            ),
+                          ),
+                        ),
 
                         Positioned(
                           bottom: 12,

@@ -123,29 +123,60 @@ class _ProfilePageState extends State<ProfilePage> {
                 offset: const Offset(0, -30),
                 child: GestureDetector(
                   onTap: () => _showFullImage(user.photoUrl),
-                  child: Container(
-                    padding: const EdgeInsets.all(5),
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      color: colorScheme.surface,
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.black.withValues(alpha: 0.12),
-                          blurRadius: 15,
-                          offset: const Offset(0, 5),
+                  child: Stack(
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.all(5),
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: colorScheme.surface,
+                          boxShadow: [
+                            BoxShadow(
+                              color: Colors.black.withValues(alpha: 0.12),
+                              blurRadius: 15,
+                              offset: const Offset(0, 5),
+                            ),
+                          ],
                         ),
-                      ],
-                    ),
-                    child: SportAvatar(
-                      imageUrl: user.photoUrl,
-                      name: user.name,
-                      radius: 55,
-                      showBorder: true,
-                    ),
+                        child: SportAvatar(
+                          imageUrl: user.photoUrl,
+                          name: user.name,
+                          radius: 55,
+                          showBorder: true,
+                        ),
+                      ),
+                      Positioned(
+                        bottom: 5,
+                        right: 5,
+                        child: Container(
+                          width: 24,
+                          height: 24,
+                          decoration: BoxDecoration(
+                            color: user.isOnline
+                                ? const Color(0xFF43A047)
+                                : colorScheme.surfaceContainerHighest,
+                            shape: BoxShape.circle,
+                            border: Border.all(
+                              color: colorScheme.surface,
+                              width: 3,
+                            ),
+                          ),
+                          child: Icon(
+                            user.isOnline ? Icons.circle : Icons.circle_outlined,
+                            size: 10,
+                            color: user.isOnline
+                                ? Colors.white
+                                : colorScheme.onSurfaceVariant.withValues(alpha: 0.5),
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
                 ),
               ),
               _buildProfileInfo(user, theme, colorScheme),
+              const SizedBox(height: 16),
+              _buildCompletionIndicator(user, colorScheme),
               const SizedBox(height: 20),
               _buildStatsCard(profileProvider, theme, colorScheme),
               const SizedBox(height: 16),
@@ -260,6 +291,102 @@ class _ProfilePageState extends State<ProfilePage> {
         ],
       ),
     );
+  }
+
+  // ─── Profile Completion Indicator ─────────────────────────────
+  Widget _buildCompletionIndicator(dynamic user, ColorScheme colorScheme) {
+    int completed = 0;
+    int total = 6;
+    if (user.photoUrl != null && user.photoUrl!.isNotEmpty) completed++;
+    if (user.bio != null && user.bio!.isNotEmpty) completed++;
+    if (user.city != null && user.city!.isNotEmpty) completed++;
+    if (user.favoriteSport != null && user.favoriteSport!.isNotEmpty) completed++;
+    if (user.whatsapp != null && user.whatsapp!.isNotEmpty) completed++;
+    if (user.gender != null && user.gender!.isNotEmpty) completed++;
+
+    final percentage = (completed / total * 100).round();
+    final isComplete = percentage == 100;
+
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 20),
+      child: Container(
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          color: isComplete
+              ? const Color(0xFF43A047).withValues(alpha: 0.1)
+              : colorScheme.primaryContainer.withValues(alpha: 0.3),
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(
+            color: isComplete
+                ? const Color(0xFF43A047).withValues(alpha: 0.3)
+                : colorScheme.primary.withValues(alpha: 0.2),
+          ),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Icon(
+                  isComplete ? Icons.check_circle : Icons.info_outline,
+                  size: 18,
+                  color: isComplete ? const Color(0xFF43A047) : colorScheme.primary,
+                ),
+                const SizedBox(width: 8),
+                Text(
+                  isComplete ? 'Profil Lengkap!' : 'Lengkapi Profil Anda',
+                  style: TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600,
+                    color: isComplete ? const Color(0xFF43A047) : colorScheme.onSurface,
+                  ),
+                ),
+                const Spacer(),
+                Text(
+                  '$percentage%',
+                  style: TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.bold,
+                    color: isComplete ? const Color(0xFF43A047) : colorScheme.primary,
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 10),
+            ClipRRect(
+              borderRadius: BorderRadius.circular(4),
+              child: LinearProgressIndicator(
+                value: completed / total,
+                backgroundColor: colorScheme.surfaceContainerHighest.withValues(alpha: 0.3),
+                color: isComplete ? const Color(0xFF43A047) : colorScheme.primary,
+                minHeight: 6,
+              ),
+            ),
+            if (!isComplete) ...[
+              const SizedBox(height: 10),
+              Text(
+                'Tambahkan ${_getMissingFields(user)} untuk melengkapi profil.',
+                style: TextStyle(fontSize: 12, color: colorScheme.onSurfaceVariant),
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+
+  String _getMissingFields(dynamic user) {
+    final missing = <String>[];
+    if (user.photoUrl == null || user.photoUrl!.isEmpty) missing.add('foto profil');
+    if (user.bio == null || user.bio!.isEmpty) missing.add('bio');
+    if (user.city == null || user.city!.isEmpty) missing.add('kota');
+    if (user.favoriteSport == null || user.favoriteSport!.isEmpty) missing.add('olahraga favorit');
+    if (user.whatsapp == null || user.whatsapp!.isEmpty) missing.add('WhatsApp');
+    if (user.gender == null || user.gender!.isEmpty) missing.add('jenis kelamin');
+    if (missing.isEmpty) return '';
+    if (missing.length == 1) return missing[0];
+    if (missing.length == 2) return '${missing[0]} dan ${missing[1]}';
+    return '${missing.sublist(0, missing.length - 1).join(', ')}, dan ${missing.last}';
   }
 
   // ─── Cover ──────────────────────────────────────────────────

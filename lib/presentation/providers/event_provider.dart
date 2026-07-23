@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:flutter/foundation.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:social_haven/data/models/event_model.dart';
 import 'package:social_haven/data/models/participant_model.dart';
 import 'package:social_haven/data/repositories/event_repository_impl.dart';
@@ -19,6 +20,7 @@ class EventProvider extends BaseProvider {
   int _page = 1;
   bool _hasMore = true;
   int _loadGeneration = 0;
+  final Set<int> _bookmarkedEventIds = {};
 
   EventProvider({EventRepositoryImpl? eventRepository})
     : _eventRepository = eventRepository ?? EventRepositoryImpl();
@@ -34,6 +36,35 @@ class EventProvider extends BaseProvider {
   String? get errorMessage => super.errorMessage;
   int get page => _page;
   bool get hasMore => _hasMore;
+  Set<int> get bookmarkedEventIds => Set.unmodifiable(_bookmarkedEventIds);
+
+  Future<void> loadBookmarks() async {
+    final prefs = await SharedPreferences.getInstance();
+    final saved = prefs.getStringList('bookmarked_events') ?? [];
+    _bookmarkedEventIds.clear();
+    _bookmarkedEventIds.addAll(saved.map(int.parse));
+    notifyListeners();
+  }
+
+  Future<void> toggleBookmark(int eventId) async {
+    if (_bookmarkedEventIds.contains(eventId)) {
+      _bookmarkedEventIds.remove(eventId);
+    } else {
+      _bookmarkedEventIds.add(eventId);
+    }
+    notifyListeners();
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setStringList(
+      'bookmarked_events',
+      _bookmarkedEventIds.map((id) => id.toString()).toList(),
+    );
+  }
+
+  bool isBookmarked(int eventId) => _bookmarkedEventIds.contains(eventId);
+
+  List<EventModel> get bookmarkedEvents {
+    return _events.where((e) => _bookmarkedEventIds.contains(e.id)).toList();
+  }
 
   Future<void> loadEvents({
     String? sportType,

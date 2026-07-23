@@ -278,21 +278,50 @@ class _UserProfilePageState extends State<UserProfilePage> {
                 ),
                 Positioned(
                   bottom: -56,
-                  child: GestureDetector(
-                    onTap: () => _showFullImage(user.photoUrl),
-                    child: Container(
-                      padding: const EdgeInsets.all(4),
-                      decoration: BoxDecoration(
-                        color: theme.colorScheme.surface,
-                        shape: BoxShape.circle,
+                  child: Stack(
+                    children: [
+                      GestureDetector(
+                        onTap: () => _showFullImage(user.photoUrl),
+                        child: Container(
+                          padding: const EdgeInsets.all(4),
+                          decoration: BoxDecoration(
+                            color: theme.colorScheme.surface,
+                            shape: BoxShape.circle,
+                          ),
+                          child: SportAvatar(
+                            imageUrl: user.photoUrl,
+                            name: user.name,
+                            size: 72,
+                            showBorder: true,
+                          ),
+                        ),
                       ),
-                      child: SportAvatar(
-                        imageUrl: user.photoUrl,
-                        name: user.name,
-                        size: 72,
-                        showBorder: true,
+                      Positioned(
+                        bottom: 2,
+                        right: 2,
+                        child: Container(
+                          width: 22,
+                          height: 22,
+                          decoration: BoxDecoration(
+                            color: user.isOnline
+                                ? const Color(0xFF43A047)
+                                : theme.colorScheme.surfaceContainerHighest,
+                            shape: BoxShape.circle,
+                            border: Border.all(
+                              color: theme.colorScheme.surface,
+                              width: 3,
+                            ),
+                          ),
+                          child: Icon(
+                            user.isOnline ? Icons.circle : Icons.circle_outlined,
+                            size: 8,
+                            color: user.isOnline
+                                ? Colors.white
+                                : theme.colorScheme.onSurfaceVariant.withValues(alpha: 0.5),
+                          ),
+                        ),
                       ),
-                    ),
+                    ],
                   ),
                 ),
               ],

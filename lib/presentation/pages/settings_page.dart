@@ -113,6 +113,15 @@ class SettingsPage extends StatelessWidget {
       child: Column(
         children: [
           _SettingsTile(
+            icon: Icons.groups_outlined,
+            iconBgColor: const Color(0xFF5C6BC0),
+            title: 'Komunitas',
+            subtitle: 'Lihat dan gabung komunitas olahraga',
+            trailing: Icon(Icons.chevron_right_rounded, color: colorScheme.onSurfaceVariant),
+            onTap: () => Navigator.pushNamed(context, '/community'),
+          ),
+          Divider(height: 1, indent: 60, color: colorScheme.outline.withValues(alpha: 0.2)),
+          _SettingsTile(
             icon: Icons.cleaning_services_outlined,
             iconBgColor: const Color(0xFF43A047),
             title: 'Hapus Cache',
